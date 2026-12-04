@@ -717,6 +717,16 @@ export async function main(cliArgs: string[], options?: MainOptions) {
 		process.exit(1);
 	}
 
+	if (parsed.openEditor && appMode !== "interactive" && !parsed.help && parsed.listModels === undefined) {
+		const reason = parsed.print
+			? "--print"
+			: parsed.mode === "json" || parsed.mode === "rpc"
+				? `--mode ${parsed.mode}`
+				: "stdin or stdout is not a terminal";
+		console.error(chalk.red(`Error: --editor only supports interactive mode (${reason})`));
+		process.exit(1);
+	}
+
 	validateForkFlags(parsed);
 	validateSessionIdFlags(parsed);
 
@@ -1056,6 +1066,7 @@ export async function main(cliArgs: string[], options?: MainOptions) {
 			verbose: parsed.verbose,
 			tuiMode: parsed.tuiMode,
 			initialThemeSetting: parsed.useTheme,
+			openEditor: parsed.openEditor,
 			programResumeToken,
 			programResumeFlags: parsed.resumeFlags,
 		});

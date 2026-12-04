@@ -48,6 +48,7 @@ export interface Args {
 	noContextFiles?: boolean;
 	listModels?: string | true;
 	offline?: boolean;
+	openEditor?: boolean;
 	tuiMode?: TuiMode;
 	verbose?: boolean;
 	projectTrustOverride?: boolean;
@@ -288,6 +289,8 @@ export function parseArgs(args: string[]): Args {
 			result.projectTrustOverride = false;
 		} else if (arg === "--offline") {
 			result.offline = true;
+		} else if (arg === "--editor") {
+			result.openEditor = true;
 		} else if (arg.startsWith("@")) {
 			result.fileArgs.push(arg.slice(1)); // Remove @ prefix
 		} else if (arg.startsWith("--")) {
@@ -315,6 +318,13 @@ export function parseArgs(args: string[]): Args {
 		if (RESUME_FLAGS.has(arg)) {
 			result.resumeFlags.push(...args.slice(flagStart, i + 1));
 		}
+	}
+
+	if (result.openEditor && (result.messages.length > 0 || result.fileArgs.length > 0)) {
+		result.diagnostics.push({
+			type: "error",
+			message: "--editor cannot be combined with a prompt or a @file; pass either a prompt or --editor, not both",
+		});
 	}
 
 	return result;
@@ -392,6 +402,7 @@ ${chalk.bold("Options:")}
   --approve, -a                  Trust project-local files for this run
   --no-approve, -na              Ignore project-local files for this run
   --offline                      Disable startup network operations (same as PI_OFFLINE=1)
+  --editor                       Open the external editor on startup (interactive mode only)
   --                             End option parsing; treat remaining arguments as messages/files
   --help, -h                     Show this help
   --version, -v                  Show version number

@@ -508,6 +508,8 @@ export interface InteractiveModeOptions {
 	tuiMode?: TuiMode;
 	/** Initial interactive theme setting for this invocation. */
 	initialThemeSetting?: string;
+	/** Open the external editor on startup, after essential initialization is complete. */
+	openEditor?: boolean;
 	/** Terminal implementation. Defaults to the current process terminal. */
 	terminal?: Terminal;
 	/**
@@ -1284,6 +1286,11 @@ export class InteractiveMode {
 
 		// Flush the completed startup state before loading the remaining syntax grammars.
 		this.ui.renderNow();
+
+		if (this.options.openEditor) {
+			await this.handleOpenExternalEditor("");
+		}
+
 		void loadAllHighlightLanguages().then(() => {
 			if (!this.isInitialized) return;
 			this.ui.invalidate();
@@ -4914,14 +4921,14 @@ export class InteractiveMode {
 		this.showStatus(`Thinking blocks: ${this.hideThinkingBlock ? "hidden" : "visible"}`);
 	}
 
-	private async handleOpenExternalEditor(): Promise<void> {
+	private async handleOpenExternalEditor(content?: string): Promise<void> {
 		const editorCmd = this.settingsManager.getExternalEditorCommand();
-		const content = this.editor.getExpandedText?.() ?? this.editor.getText();
+		const text = content ?? this.editor.getExpandedText?.() ?? this.editor.getText();
 		this.ui.stop();
 		try {
 			const result = await editInExternalEditor({
 				command: editorCmd,
-				content,
+				content: text,
 			});
 			if (result.status === "complete") {
 				this.editor.setText(result.content);

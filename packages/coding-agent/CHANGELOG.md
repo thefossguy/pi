@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### New Features
+
+- **[`--editor`](docs/cli.md#prompts-and-process):** Interactive mode opens the external editor on startup to compose the first prompt.
+
 ## [1.8.0] - 2026-12-03
 
 ### New Features
