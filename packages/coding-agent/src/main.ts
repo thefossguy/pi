@@ -377,6 +377,36 @@ function validateSessionIdFlags(parsed: Args): void {
 	}
 }
 
+function validateEditorFlags(parsed: Args, appMode: AppMode): void {
+	if (!parsed.openEditor) return;
+	if (parsed.help || parsed.listModels !== undefined) return;
+
+	if (isTruthyEnvFlag(process.env.PI_STARTUP_BENCHMARK)) {
+		console.error(chalk.red("Error: --editor cannot be combined with PI_STARTUP_BENCHMARK"));
+		process.exit(1);
+	}
+
+	if (parsed.messages.length > 0 || parsed.fileArgs.length > 0) {
+		const conflictingArgs = [
+			parsed.messages.length > 0 ? "prompt" : undefined,
+			parsed.fileArgs.length > 0 ? "@file" : undefined,
+		].filter((arg): arg is string => arg !== undefined);
+		console.error(chalk.red(`Error: --editor cannot be combined with ${conflictingArgs.join(" or ")} arguments`));
+		process.exit(1);
+	}
+
+	if (appMode !== "interactive") {
+		const reason =
+			parsed.mode === "json" || parsed.mode === "rpc"
+				? `--mode ${parsed.mode}`
+				: parsed.print
+					? "--print"
+					: "stdin or stdout is not a terminal";
+		console.error(chalk.red(`Error: --editor only supports interactive mode (${reason})`));
+		process.exit(1);
+	}
+}
+
 function openSessionOrExit(path: string, sessionDir?: string): SessionManager {
 	try {
 		return SessionManager.open(path, sessionDir);
@@ -717,6 +747,7 @@ export async function main(cliArgs: string[], options?: MainOptions) {
 		process.exit(1);
 	}
 
+	validateEditorFlags(parsed, appMode);
 	validateForkFlags(parsed);
 	validateSessionIdFlags(parsed);
 
@@ -1056,6 +1087,7 @@ export async function main(cliArgs: string[], options?: MainOptions) {
 			verbose: parsed.verbose,
 			tuiMode: parsed.tuiMode,
 			initialThemeSetting: parsed.useTheme,
+			openEditor: parsed.openEditor,
 			programResumeToken,
 			programResumeFlags: parsed.resumeFlags,
 		});

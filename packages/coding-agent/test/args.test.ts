@@ -409,6 +409,35 @@ describe("parseArgs", () => {
 		});
 	});
 
+	describe("--editor flag", () => {
+		test("parses a bare --editor flag without diagnostics", () => {
+			const result = parseArgs(["--editor"]);
+			expect(result.openEditor).toBe(true);
+			expect(result.diagnostics).toEqual([]);
+		});
+
+		test("parses --editor alongside a positional prompt", () => {
+			const result = parseArgs(["--editor", "fix the bug"]);
+			expect(result.openEditor).toBe(true);
+			expect(result.messages).toEqual(["fix the bug"]);
+			expect(result.diagnostics).toEqual([]);
+		});
+
+		test("parses --editor alongside an @file", () => {
+			const result = parseArgs(["--editor", "@notes"]);
+			expect(result.openEditor).toBe(true);
+			expect(result.fileArgs).toEqual(["notes"]);
+			expect(result.diagnostics).toEqual([]);
+		});
+
+		test("treats --editor after -- as a message", () => {
+			const result = parseArgs(["--", "--editor"]);
+			expect(result.openEditor).toBeUndefined();
+			expect(result.messages).toEqual(["--editor"]);
+			expect(result.diagnostics).toEqual([]);
+		});
+	});
+
 	describe("--tui-mode flag", () => {
 		test.each(["regular", "fullscreen"] as const)("parses %s mode", (mode) => {
 			const result = parseArgs(["--tui-mode", mode]);

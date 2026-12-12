@@ -244,6 +244,8 @@ See [Configuration](configuration.md) for saved configuration, [Security](securi
   Ignores trust-gated project-local configuration and resources for this process.
 - `--offline`<br>
   Disables automatic network activity, including model catalog refreshes. Equivalent to `PI_OFFLINE=1`.
+- `--editor`<br>
+  Opens the configured external editor on startup to compose the first prompt, exactly as `Ctrl+G` does during a session. Interactive mode only.
 - `-h`, `--help`<br>
   Shows help, including flags registered by loaded extensions, then exits.
 - `-v`, `--version`<br>

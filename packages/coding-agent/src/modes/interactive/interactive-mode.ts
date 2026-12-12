@@ -511,6 +511,8 @@ export interface InteractiveModeOptions {
 	tuiMode?: TuiMode;
 	/** Initial interactive theme setting for this invocation. */
 	initialThemeSetting?: string;
+	/** Open the external editor on startup, after essential initialization is complete. */
+	openEditor?: boolean;
 	/** Terminal implementation. Defaults to the current process terminal. */
 	terminal?: Terminal;
 	/**
@@ -1388,6 +1390,8 @@ export class InteractiveMode {
 		}
 
 		void this.maybeWarnAboutAnthropicSubscriptionAuth();
+
+		await this.maybeOpenStartupEditor();
 
 		// Process initial messages
 		if (initialMessage) {
@@ -4925,6 +4929,12 @@ export class InteractiveMode {
 		this.settingsManager.setHideThinkingBlock(this.hideThinkingBlock);
 		this.updateThinkingBlockVisibility();
 		this.showStatus(`Thinking blocks: ${this.hideThinkingBlock ? "hidden" : "visible"}`);
+	}
+
+	private async maybeOpenStartupEditor(): Promise<void> {
+		if (this.options.openEditor) {
+			await this.handleOpenExternalEditor();
+		}
 	}
 
 	private async handleOpenExternalEditor(): Promise<void> {
